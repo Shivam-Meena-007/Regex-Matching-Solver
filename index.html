@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Regex Matching Solver</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --primary: #5b3a9e;
+    --primary-dark: #4a2f82;
+    --accent: #b3261e;
+    --bg: #f5f4fa;
+    --panel-bg: #ffffff;
+    --border: #e2ddf2;
+    --text: #2b2440;
+    --text-muted: #6b5c94;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .page-header {
+    text-align: center;
+    padding: 34px 20px 30px;
+    background: #6fa8d4;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #f2d675;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+
+  .container {
+    display: flex;
+    min-height: calc(100vh - 90px);
+    flex-wrap: wrap;
+  }
+
+  .sidebar {
+    flex: 1;
+    min-width: 320px;
+    background: var(--panel-bg);
+    border-right: 2px solid var(--border);
+    padding: 26px 30px;
+  }
+
+  .sidebar label {
+    display: block;
+    font-size: 14px;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .input-row {
+    margin-bottom: 16px;
+  }
+  input[type="text"] {
+    width: 100%;
+    height: 42px;
+    font-size: 16px;
+    padding: 0 12px;
+    border: 2px solid var(--primary);
+    border-radius: 6px;
+    background: var(--panel-bg);
+    color: var(--text);
+  }
+  button {
+    height: 42px;
+    padding: 0 20px;
+    font-size: 15px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  button:hover { background: var(--primary-dark); }
+
+  #message {
+    font-size: 13px;
+    color: var(--accent);
+    min-height: 16px;
+    margin-bottom: 10px;
+  }
+
+  .result-box {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .result-box .value {
+    font-size: 28px;
+    font-weight: 900;
+  }
+  .result-box .value.true { color: #1f5c1f; }
+  .result-box .value.false { color: var(--accent); }
+  .result-box .value.invalid { color: #a06c00; }
+
+  .main {
+    flex: 1;
+    min-width: 320px;
+    padding: 26px 30px;
+  }
+  .main h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin: 0 0 18px 0;
+  }
+
+  .token-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .token-card {
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .token-card .letter {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--primary);
+  }
+  .token-card .plus-tag {
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .token-card .single-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .examples {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .example-card {
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .example-card:hover { border-color: var(--primary); }
+  .example-card .ex-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .example-card .ex-detail {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Regex Matching Solver</h1>
+</div>
+
+<div class="container">
+
+  <div class="sidebar">
+
+    <label for="pInput">String P =</label>
+    <div class="input-row">
+      <input type="text" id="pInput" placeholder="e.g. AAAB" value="AAAB">
+    </div>
+
+    <label for="qInput">Pattern Q =</label>
+    <div class="input-row">
+      <input type="text" id="qInput" placeholder="e.g. A+B" value="A+B">
+    </div>
+
+    <button id="solveBtn">Check Match</button>
+
+    <div id="message"></div>
+
+    <div class="result-box">
+      <div class="label">Result</div>
+      <div class="value" id="resultValue">—</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <h2>Parsed Pattern Tokens</h2>
+    <div class="token-list" id="tokenList"></div>
+
+    <h2>Try an Example</h2>
+    <div class="examples">
+      <div class="example-card" data-p="AAAB" data-q="A+B">
+        <div class="ex-title">Example 1 — Expected: True</div>
+        <div class="ex-detail">P = "AAAB", Q = "A+B" &nbsp;·&nbsp; 'A+' repeats to match "AAA", then "B" matches directly.</div>
+      </div>
+      <div class="example-card" data-p="AABA" data-q="AA">
+        <div class="ex-title">Example 2 — Expected: False</div>
+        <div class="ex-detail">P = "AABA", Q = "AA" &nbsp;·&nbsp; Pattern is shorter than the string with no '+' to extend it.</div>
+      </div>
+      <div class="example-card" data-p="AAAB" data-q="+AB">
+        <div class="ex-title">Example 3 — Expected: Invalid Pattern</div>
+        <div class="ex-detail">Q = "+AB" &nbsp;·&nbsp; A '+' with no letter before it is invalid syntax.</div>
+      </div>
+      <div class="example-card" data-p="AAAB" data-q="A++B">
+        <div class="ex-title">Example 4 — Expected: Invalid Pattern</div>
+        <div class="ex-detail">Q = "A++B" &nbsp;·&nbsp; Two '+' in a row is invalid syntax.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const pInput = document.getElementById('pInput');
+  const qInput = document.getElementById('qInput');
+  const solveBtn = document.getElementById('solveBtn');
+  const message = document.getElementById('message');
+  const resultValue = document.getElementById('resultValue');
+  const tokenList = document.getElementById('tokenList');
+  const exampleCards = document.querySelectorAll('.example-card');
+
+  function isUpperLetter(c) {
+    return c >= 'A' && c <= 'Z';
+  }
+
+  function parsePattern(Q) {
+    const tokens = [];
+    let i = 0;
+    while (i < Q.length) {
+      const c = Q[i];
+      if (!isUpperLetter(c)) {
+        return null;
+      }
+      if (i + 1 < Q.length && Q[i + 1] === '+') {
+        tokens.push({ letter: c, plus: true });
+        i += 2;
+      } else {
+        tokens.push({ letter: c, plus: false });
+        i += 1;
+      }
+    }
+    return tokens;
+  }
+
+  function matchPattern(P, tokens) {
+    const n = P.length;
+    const m = tokens.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(false));
+    dp[0][0] = true;
+
+    for (let i = 0; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
+        const { letter, plus } = tokens[j - 1];
+        if (i === 0) {
+          dp[i][j] = false;
+          continue;
+        }
+        const charMatches = P[i - 1] === letter;
+        if (!plus) {
+          dp[i][j] = charMatches && dp[i - 1][j - 1];
+        } else {
+          const startGroup = charMatches && dp[i - 1][j - 1];
+          const continueGroup = charMatches && dp[i - 1][j];
+          dp[i][j] = startGroup || continueGroup;
+        }
+      }
+    }
+    return dp[n][m];
+  }
+
+  function renderTokens(tokens) {
+    tokenList.innerHTML = '';
+    if (!tokens) return;
+    tokens.forEach(tok => {
+      const card = document.createElement('div');
+      card.className = 'token-card';
+
+      const letter = document.createElement('div');
+      letter.className = 'letter';
+      letter.textContent = tok.letter;
+      card.appendChild(letter);
+
+      const tag = document.createElement('div');
+      tag.className = tok.plus ? 'plus-tag' : 'single-tag';
+      tag.textContent = tok.plus ? 'one or more' : 'exactly one';
+      card.appendChild(tag);
+
+      tokenList.appendChild(card);
+    });
+  }
+
+  function setResult(state) {
+    resultValue.className = 'value';
+    if (state === true) {
+      resultValue.textContent = 'True';
+      resultValue.classList.add('true');
+    } else if (state === false) {
+      resultValue.textContent = 'False';
+      resultValue.classList.add('false');
+    } else {
+      resultValue.textContent = 'Invalid Pattern';
+      resultValue.classList.add('invalid');
+    }
+  }
+
+  function runCheck() {
+    const P = pInput.value.trim();
+    const Q = qInput.value.trim();
+
+    message.textContent = '';
+    tokenList.innerHTML = '';
+
+    for (const c of P) {
+      if (!isUpperLetter(c)) {
+        message.textContent = 'P must contain only uppercase English letters.';
+        setResult(null);
+        return;
+      }
+    }
+
+    const tokens = parsePattern(Q);
+    if (tokens === null) {
+      setResult(null);
+      return;
+    }
+
+    renderTokens(tokens);
+    const isMatch = matchPattern(P, tokens);
+    setResult(isMatch);
+  }
+
+  solveBtn.addEventListener('click', runCheck);
+  pInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runCheck(); });
+  qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runCheck(); });
+
+  exampleCards.forEach(card => {
+    card.addEventListener('click', () => {
+      pInput.value = card.dataset.p;
+      qInput.value = card.dataset.q;
+      runCheck();
+    });
+  });
+
+  runCheck();
+</script>
+
+</body>
+</html>
